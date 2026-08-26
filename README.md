@@ -19,8 +19,10 @@ This repository walks through a complete, hypothesis-driven machine learning wor
 
 | File | Description |
 |------|-------------|
-| `dummy-dataset.csv` | Synthetic loan dataset with 19 columns covering borrower demographics, credit history, and loan outcome (`Loan Status`: Fully Paid or Charged Off). Use this as the single data source for the notebook. |
-| `hypothesis_based_e2e_interview_prep.ipynb` | Main notebook. Structured in 7 parts: data overview, pre-formulation analysis, EDA and visualizations, hypothesis formulation, inferential analysis, preprocessing and feature engineering, and model building. |
+| `dummy-dataset.csv` | Synthetic loan dataset with 19 columns covering borrower demographics, credit history, and loan outcome (`Loan Status`: Fully Paid or Charged Off). Single data source for both notebooks. |
+| `01_eda_and_hypothesis_testing.ipynb` | Notebook 1 (Parts 1-5): raw data ingestion, missing-value imputation, outlier detection, EDA visualizations, hypothesis formulation, and statistical inference (Mann-Whitney U, Chi-squared). Exports `filtered_data_for_modeling.csv`. |
+| `02_feature_engineering_and_modeling.ipynb` | Notebook 2 (Parts 1-2): feature engineering (encoding, log transforms, normalization, feature selection), then six-classifier training and comparison. Loads `filtered_data_for_modeling.csv` from Notebook 1. |
+| `filtered_data_for_modeling.csv` | Intermediate file written by Notebook 1 and read by Notebook 2. Contains the cleaned, outlier-filtered dataset ready for feature engineering. Generated at runtime - not committed. |
 
 ---
 
@@ -30,44 +32,47 @@ This repository walks through a complete, hypothesis-driven machine learning wor
 dummy-dataset.csv
        |
        v
-Part 1: Data Overview
-  - Shape, types, null counts, descriptive stats
+[ 01_eda_and_hypothesis_testing.ipynb ]
        |
-       v
-Part 2: Pre-Formulation Analysis
-  - Identify data quality problems
-  - Impute missing values per column
-  - Detect and remove outliers (IQR method)
+       +-- Part 1: Data Overview
+       |     - Shape, types, null counts, descriptive stats
        |
-       v
-Part 3: Exploratory Data Analysis
-  - Three visualizations targeting credit score,
-    loan purpose, and home ownership
+       +-- Part 2: Pre-Formulation Analysis
+       |     - Identify data quality problems
+       |     - Impute missing values per column
+       |     - Detect and remove outliers (IQR method)
        |
-       v
-Part 4: Hypothesis Formulation
-  - Three testable hypotheses derived from EDA
+       +-- Part 3: Exploratory Data Analysis
+       |     - Three visualizations: credit score, loan purpose, home ownership
        |
-       v
-Part 5: Inferential Analysis
-  - H1: Mann-Whitney U test (Credit Score vs Loan Status)
-  - H2: Chi-squared test (Loan Purpose vs Loan Status)
-  - H3: Chi-squared test (Home Ownership vs Loan Status)
+       +-- Part 4: Hypothesis Formulation
+       |     - Three testable hypotheses derived from EDA
        |
-       v
-Part 6: Preprocessing & Feature Engineering
-  - Encode categoricals, engineer DTI ratio,
-    log transforms, normalization, feature selection
+       +-- Part 5: Inferential Analysis
+             - H1: Mann-Whitney U (Credit Score vs Loan Status)
+             - H2: Chi-squared (Loan Purpose vs Loan Status)
+             - H3: Chi-squared (Home Ownership vs Loan Status)
+             |
+             v
+       filtered_data_for_modeling.csv
+             |
+             v
+[ 02_feature_engineering_and_modeling.ipynb ]
        |
-       v
-Part 7: Model Building
-  - Train 6 classifiers, compare accuracy,
-    inspect feature importances
+       +-- Part 1: Preprocessing & Feature Engineering
+       |     - Encode categoricals, engineer DTI ratio,
+       |       log transforms, normalization, feature selection
+       |
+       +-- Part 2: Model Building
+             - Train 6 classifiers, compare accuracy,
+               inspect feature importances
 ```
 
 ---
 
 ## Step-by-Step Walkthrough
+
+### Notebook 1: `01_eda_and_hypothesis_testing.ipynb`
 
 ### Part 1 - Data Overview
 
@@ -102,7 +107,9 @@ Each hypothesis is falsifiable and directly maps to a feature available in the d
 
 A large Chi-squared statistic (248 for home ownership) signals strong association - but association is not causation. Interviewers will probe this distinction.
 
-### Part 6 - Preprocessing and Feature Engineering
+### Notebook 2: `02_feature_engineering_and_modeling.ipynb`
+
+### Part 1 - Preprocessing and Feature Engineering
 
 Several transformations are applied before modeling:
 - Ordinal encoding for "Years in current job" (< 1 year through 10+ years) preserves the natural ordering that one-hot encoding would destroy
@@ -111,7 +118,7 @@ Several transformations are applied before modeling:
 - Min-Max normalization is applied to `Current Loan Amount` and `Years of Credit History` specifically because KNN and SVM are sensitive to feature scale
 - A Random Forest feature importance pass and a correlation heatmap guide which columns to drop before fitting the final models
 
-### Part 7 - Model Building
+### Part 2 - Model Building
 
 All six classifiers are trained on the same train/test split (80/20, `random_state=42`) to allow fair comparison. The feature matrix is standardized with `StandardScaler` before fitting SVM, KNN, and Perceptron, which require zero-mean, unit-variance inputs. Tree-based models (Random Forest, XGBoost) do not require scaling but receive the same preprocessed features for consistency. After comparing accuracy, feature importances from the Random Forest reveal which engineered features drove predictive power.
 
@@ -127,11 +134,16 @@ cd Hypothesis_Based_E2E_Interview_Prep
 # 2. Install dependencies
 pip install -r requirements.txt
 
-# 3. Launch the notebook
-jupyter notebook hypothesis_based_e2e_interview_prep.ipynb
+# 3. Launch Notebook 1 (EDA + Hypothesis Testing)
+jupyter notebook 01_eda_and_hypothesis_testing.ipynb
+
+# Run all cells top-to-bottom. The last cell exports filtered_data_for_modeling.csv.
+
+# 4. Launch Notebook 2 (Feature Engineering + Modeling)
+jupyter notebook 02_feature_engineering_and_modeling.ipynb
 ```
 
-Run cells top-to-bottom in order. Each part builds on the cleaned or transformed data from the previous part. All plots are saved automatically to `images/`.
+Run each notebook top-to-bottom in order. Notebook 2 depends on `filtered_data_for_modeling.csv` exported by Notebook 1, so complete Notebook 1 first. All plots are saved automatically to `images/`.
 
 ---
 
