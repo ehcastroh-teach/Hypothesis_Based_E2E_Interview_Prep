@@ -1,6 +1,6 @@
 # Hypothesis-Based End-to-End Interview Prep
 
-This repository walks through a complete, hypothesis-driven machine learning workflow applied to a synthetic loan dataset. Starting from raw data exploration and missing-value analysis, it builds toward statistical hypothesis testing and six classification models - covering the full arc of an applied scientist or ML engineer technical interview.
+This repository walks through a complete, hypothesis-driven machine learning workflow applied to a synthetic loan dataset. Starting from raw data exploration and missing-value analysis, it builds toward statistical hypothesis testing and six classification models - covering the full arc of an applied scientist or ML engineer technical interview. Two paired homework notebooks let you immediately apply the same workflow to different datasets to confirm that the skills transfer, not just the code.
 
 ---
 
@@ -12,6 +12,7 @@ This repository walks through a complete, hypothesis-driven machine learning wor
 - Engineer features from raw financial data: ratio features, ordinal encoding, log transforms, normalization
 - Train and compare six classifiers (Logistic Regression, KNN, SVM, Perceptron, XGBoost, Random Forest) on the same dataset
 - Interpret feature importance from a Random Forest and a correlation heatmap to support model explanation
+- Transfer the full hypothesis-driven EDA and modeling workflow to new domains (Titanic survival, restaurant tips, breast cancer classification)
 
 ---
 
@@ -19,10 +20,13 @@ This repository walks through a complete, hypothesis-driven machine learning wor
 
 | File | Description |
 |------|-------------|
-| `dummy-dataset.csv` | Synthetic loan dataset with 19 columns covering borrower demographics, credit history, and loan outcome (`Loan Status`: Fully Paid or Charged Off). Single data source for both notebooks. |
+| `dummy-dataset.csv` | Synthetic loan dataset with 19 columns covering borrower demographics, credit history, and loan outcome (`Loan Status`: Fully Paid or Charged Off). Single data source for the two lesson notebooks. |
 | `01_eda_and_hypothesis_testing.ipynb` | Notebook 1 (Parts 1-5): raw data ingestion, missing-value imputation, outlier detection, EDA visualizations, hypothesis formulation, and statistical inference (Mann-Whitney U, Chi-squared). Exports `filtered_data_for_modeling.csv`. |
 | `02_feature_engineering_and_modeling.ipynb` | Notebook 2 (Parts 1-2): feature engineering (encoding, log transforms, normalization, feature selection), then six-classifier training and comparison. Loads `filtered_data_for_modeling.csv` from Notebook 1. |
+| `eda_and_hypothesis_testing_homework.ipynb` | Homework paired with Notebook 1. Applies the same hypothesis-driven EDA workflow to Titanic survival data and a German credit risk dataset, with scaffold code and guided questions. |
+| `feature_engineering_and_modeling_homework.ipynb` | Homework paired with Notebook 2. Applies feature engineering and multi-classifier comparison to a restaurant tips dataset and a breast cancer classification dataset, reinforcing encoding, ratio engineering, and feature importance interpretation. |
 | `filtered_data_for_modeling.csv` | Intermediate file written by Notebook 1 and read by Notebook 2. Contains the cleaned, outlier-filtered dataset ready for feature engineering. Generated at runtime - not committed. |
+| `requirements.txt` | Python package dependencies: pandas, numpy, scipy, seaborn, matplotlib, scikit-learn, xgboost, jupyter. |
 
 ---
 
@@ -66,6 +70,16 @@ dummy-dataset.csv
        +-- Part 2: Model Building
              - Train 6 classifiers, compare accuracy,
                inspect feature importances
+
+Homework (independent of filtered_data_for_modeling.csv):
+
+[ eda_and_hypothesis_testing_homework.ipynb ]
+       - Titanic survival: EDA + Mann-Whitney U + Chi-squared
+       - German credit risk (UCI): EDA + Chi-squared
+
+[ feature_engineering_and_modeling_homework.ipynb ]
+       - Restaurant tips dataset: encoding, ratio engineering, 4-classifier comparison
+       - Breast cancer (Wisconsin): full workflow transfer
 ```
 
 ---
@@ -122,6 +136,10 @@ Several transformations are applied before modeling:
 
 All six classifiers are trained on the same train/test split (80/20, `random_state=42`) to allow fair comparison. The feature matrix is standardized with `StandardScaler` before fitting SVM, KNN, and Perceptron, which require zero-mean, unit-variance inputs. Tree-based models (Random Forest, XGBoost) do not require scaling but receive the same preprocessed features for consistency. After comparing accuracy, feature importances from the Random Forest reveal which engineered features drove predictive power.
 
+### Homework Notebooks
+
+The two homework notebooks follow the same five-part structure as the lesson notebooks but swap in different datasets. The EDA homework targets Titanic survival data and then a German credit risk dataset - both well-known benchmarks with enough quirks (missing `age`, skewed `fare`, imbalanced `class`) to surface edge cases the lesson glossed over. The modeling homework uses a restaurant tips dataset for its compact size and clean numeric structure, then pivots to breast cancer classification to demonstrate that the same encoding, ratio-engineering, and multi-classifier comparison workflow applies in a completely different domain. Working through both confirms that the pattern transfers and is not just dataset-specific memorization.
+
 ---
 
 ## How to Run
@@ -141,9 +159,13 @@ jupyter notebook 01_eda_and_hypothesis_testing.ipynb
 
 # 4. Launch Notebook 2 (Feature Engineering + Modeling)
 jupyter notebook 02_feature_engineering_and_modeling.ipynb
+
+# 5. (Optional) Work through the homework notebooks in any order
+jupyter notebook eda_and_hypothesis_testing_homework.ipynb
+jupyter notebook feature_engineering_and_modeling_homework.ipynb
 ```
 
-Run each notebook top-to-bottom in order. Notebook 2 depends on `filtered_data_for_modeling.csv` exported by Notebook 1, so complete Notebook 1 first. All plots are saved automatically to `images/`.
+Run Notebooks 1 and 2 in order - Notebook 2 depends on `filtered_data_for_modeling.csv` exported by Notebook 1. The homework notebooks are self-contained and can be run independently. All plots are saved automatically to `images/`.
 
 ---
 
@@ -169,11 +191,11 @@ Run each notebook top-to-bottom in order. Notebook 2 depends on `filtered_data_f
 
 ## Further Reading
 
-- "The Elements of Statistical Learning" - Hastie, Tibshirani, and Friedman
-- "An Introduction to Statistical Learning" - James, Witten, Hastie, and Tibshirani
-- "Nonparametric Statistics for the Behavioral Sciences" - Siegel and Castellan
-- "XGBoost: A Scalable Tree Boosting System" - Chen and Guestrin (2016)
-- scikit-learn documentation: User Guide, Preprocessing and feature extraction
+- "The Elements of Statistical Learning"
+- "An Introduction to Statistical Learning"
+- "Nonparametric Statistics for the Behavioral Sciences"
+- "XGBoost: A Scalable Tree Boosting System" (2016)
+- scikit-learn User Guide: Preprocessing and feature extraction
 
 ---
 
