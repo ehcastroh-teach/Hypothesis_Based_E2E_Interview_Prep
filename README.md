@@ -144,26 +144,33 @@ The two homework notebooks follow the same five-part structure as the lesson not
 
 ## How to Run
 
+Prerequisites: [Nix](https://nixos.org/download) with flakes enabled.
+
+This repo's Python environment is fully project-local - a `flake.nix` devShell provides Python and `uv`, and `uv` installs every dependency pinned in `pyproject.toml`/`uv.lock` into a `.venv` inside this directory. Nothing is installed system-wide, and nothing here needs to be added to `home.nix` or `configuration.nix`.
+
 ```bash
 # 1. Clone the repository
 git clone https://github.com/ehcastroh-teach/Hypothesis_Based_E2E_Interview_Prep
 cd Hypothesis_Based_E2E_Interview_Prep
 
-# 2. Install dependencies
-pip install -r requirements.txt
+# 2. Enter the project's dev shell - this also runs `uv sync` automatically
+# the first time, creating .venv with every pinned dependency installed
+nix develop
 
 # 3. Launch Notebook 1 (EDA + Hypothesis Testing)
-jupyter notebook 01_eda_and_hypothesis_testing.ipynb
+uv run jupyter notebook 01_eda_and_hypothesis_testing.ipynb
 
 # Run all cells top-to-bottom. The last cell exports filtered_data_for_modeling.csv.
 
 # 4. Launch Notebook 2 (Feature Engineering + Modeling)
-jupyter notebook 02_feature_engineering_and_modeling.ipynb
+uv run jupyter notebook 02_feature_engineering_and_modeling.ipynb
 
 # 5. (Optional) Work through the homework notebooks in any order
-jupyter notebook eda_and_hypothesis_testing_homework.ipynb
-jupyter notebook feature_engineering_and_modeling_homework.ipynb
+uv run jupyter notebook eda_and_hypothesis_testing_homework.ipynb
+uv run jupyter notebook feature_engineering_and_modeling_homework.ipynb
 ```
+
+If you don't use Nix, any Python 3.12+ environment with `uv` installed works the same way: run `uv sync` in place of `nix develop` and use the `uv run ...` commands above unchanged.
 
 Run Notebooks 1 and 2 in order - Notebook 2 depends on `filtered_data_for_modeling.csv` exported by Notebook 1. The homework notebooks are self-contained and can be run independently. All plots are saved automatically to `images/`.
 

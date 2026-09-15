@@ -7,3 +7,4 @@ filtered_data_for_modeling.csv
 # Python cache
 __pycache__/
 *.pyc
+.venv/
